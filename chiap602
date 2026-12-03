@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小六中文：詞語及成語互動大挑戰</title>
+  <!-- 載入 Tailwind CSS 與繁體中文字體 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #faf7f0;
+      --ink-navy: #1b365d;
+      --jade-teal: #1d6f63;
+      --amber-gold: #d97706;
+      --vermilion: #c2410c;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(29, 111, 99, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(217, 119, 6, 0.07) 0%, transparent 45%);
+      color: #1e293b;
+      min-height: 100vh;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 卡片與按鈕微動畫 */
+    .game-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.2s ease,
+                  border-color 0.2s ease,
+                  background-color 0.2s ease;
+    }
+    .game-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -4px rgba(27, 54, 93, 0.14);
+    }
+    .game-card:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.36s ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(217, 119, 6, 0); }
+    }
+    .blank-active {
+      animation: pulseGlow 1.6s infinite;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1ede4;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between">
+
+  <!-- 頂部導航列 -->
+  <header class="sticky top-0 z-30 bg-[#1b365d] text-white shadow-md border-b-4 border-amber-500">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 標題與校徽風標誌 -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-[#1b365d] flex items-center justify-center font-serif-tc font-black text-xl shadow-inner">
+          文
+        </div>
+        <div>
+          <div class="text-xs text-amber-300 font-bold tracking-wider">小六中文科 • 互動學習遊戲</div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">詞語及成語大挑戰</h1>
+        </div>
+      </div>
+
+      <!-- 狀態與功能按鈕 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 總積分顯示 -->
+        <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 flex items-center gap-1.5 text-sm">
+          <span class="text-amber-300 text-base">★</span>
+          <span class="hidden sm:inline text-slate-200">總積分：</span>
+          <span id="totalScoreDisplay" class="font-black text-amber-300 text-base">0</span>
+        </div>
+
+        <!-- 詞語錦囊按鈕 -->
+        <button onclick="openStudyModal()"
+          class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5">
+          <span>📖</span>
+          <span>詞語錦囊 (33)</span>
+        </button>
+
+        <!-- 音效開關 -->
+        <button id="soundToggleBtn" onclick="toggleSound()" title="切換音效"
+          class="bg-white/10 hover:bg-white/20 active:scale-95 transition text-white p-2 rounded-xl border border-white/15">
+          <span id="soundIcon" class="text-base">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 關卡快速切換分頁列 -->
+    <nav class="bg-[#142846] border-t border-white/10">
+      <div class="max-w-5xl mx-auto px-3 py-2 flex items-center gap-2 overflow-x-auto">
+        <button onclick="goHome()" id="nav-home"
+          class="nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-amber-500 text-[#1b365d]">
+          🏠 挑戰大廳
+        </button>
+        <button onclick="startMode('match')" id="nav-match"
+          class="nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-200 hover:bg-white/10 flex items-center gap-1.5">
+          <span>🧩 第一關：成語神探配對</span>
+          <span id="badge-match" class="hidden bg-emerald-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">✓</span>
+        </button>
+        <button onclick="startMode('cloze')" id="nav-cloze"
+          class="nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-200 hover:bg-white/10 flex items-center gap-1.5">
+          <span>🎯 第二關：語境智選填空</span>
+          <span id="badge-cloze" class="hidden bg-emerald-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">✓</span>
+        </button>
+        <button onclick="startMode('duel')" id="nav-duel"
+          class="nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-200 hover:bg-white/10 flex items-center gap-1.5">
+          <span>⚡ 第三關：火眼金睛辨析</span>
+          <span id="badge-duel" class="hidden bg-emerald-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">✓</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 主要遊戲內容區 -->
+  <main id="appContainer" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+    <!-- 內容由 JavaScript 動態渲染 -->
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-slate-100 border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+    專為香港小六學生設計 • 全點擊互動零輸入 • 涵蓋全部 33 個評估重點詞語及成語
+  </footer>
+
+  <!-- 詞語錦囊 Modal（隨時查閱 33 個詞語及成語） -->
+  <div id="studyModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border-2 border-[#1b365d] overflow-hidden animate-pop">
+      <div class="bg-[#1b365d] text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📖</span>
+          <div>
+            <h2 class="text-lg font-bold">評估重點詞語及成語錦囊（共 33 項）</h2>
+            <p class="text-xs text-amber-300">點擊分類標籤快速篩選溫習</p>
+          </div>
+        </div>
+        <button onclick="closeStudyModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- 分類篩選按鈕 -->
+      <div class="bg-slate-50 px-5 py-3 border-b border-slate-200 flex flex-wrap gap-2">
+        <button onclick="filterStudy('all')" id="filter-all" class="study-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1b365d] text-white">全部 (33)</button>
+        <button onclick="filterStudy('idiom')" id="filter-idiom" class="study-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">動物與典故成語 (8)</button>
+        <button onclick="filterStudy('word')" id="filter-word" class="study-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">重點雙字／四字詞語 (25)</button>
+      </div>
+
+      <!-- 詞語列表 -->
+      <div id="studyListContainer" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- 動態填入 -->
+      </div>
+
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end">
+        <button onclick="closeStudyModal()" class="bg-[#1b365d] hover:bg-[#27497a] text-white font-bold text-sm px-5 py-2 rounded-xl">
+          返回遊戲
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用提示訊息框（取代 alert） -->
+  <div id="toastBanner" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-2xl shadow-xl text-white font-bold text-sm text-center transition-all">
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 完整 33 個詞語及成語資料庫（供「詞語錦囊」與學習診斷使用）
+    // =========================================================================
+    const VOCAB_GLOSSARY = [
+      // 8 個成語
+      { word: "指鹿為馬", type: "idiom", pos: "成語", meaning: "比喻故意顛倒黑白，混淆是非。" },
+      { word: "兔死狐悲", type: "idiom", pos: "成語", meaning: "比喻看到同類遭受災禍而產生悲傷、同情的心理。" },
+      { word: "狗尾續貂", type: "idiom", pos: "成語", meaning: "比喻拿不好的東西接在好東西後面，顯得前後不相稱。" },
+      { word: "筆走龍蛇", type: "idiom", pos: "成語", meaning: "形容書法筆勢生動活潑，宛如龍蛇飛舞般氣勢非凡。" },
+      { word: "畫虎類犬", type: "idiom", pos: "成語", meaning: "比喻模仿得不倫不類，反而失去原有的神韻。" },
+      { word: "蛛絲馬跡", type: "idiom", pos: "成語", meaning: "比喻事情發生後留下來的隱約線索或痕跡。" },
+      { word: "龍騰虎躍", type: "idiom", pos: "成語", meaning: "形容生氣勃勃、充滿活力或動作矯健的樣子。" },
+      { word: "舐犢情深", type: "idiom", pos: "成語", meaning: "形容父母對子女無微不至的深切關愛。" },
+
+      // 25 個詞語
+      { word: "寥寥無幾", type: "word", pos: "成語／四字詞", meaning: "形容數量或人數非常稀少，沒有幾個。" },
+      { word: "妥善", type: "word", pos: "形容詞／副詞", meaning: "妥當完善，處理得周到穩妥。" },
+      { word: "充沛", type: "word", pos: "形容詞", meaning: "充足而旺盛（多形容精力、雨水或感情）。" },
+      { word: "得不償失", type: "word", pos: "成語／四字詞", meaning: "比喻所得到的利益抵不上所付出的代價。" },
+      { word: "釋放", type: "word", pos: "動詞", meaning: "把所含的能量、物質或內心的情緒、壓力放出來。" },
+      { word: "歸宿", type: "word", pos: "名詞", meaning: "人或事物最終的着落、依歸之處。" },
+      { word: "滋養", type: "word", pos: "動詞", meaning: "供給養分，使生物成長或使心靈得到潤澤。" },
+      { word: "沉澱", type: "word", pos: "動詞", meaning: "比喻凝聚、積累，或使浮躁的心情平靜下來。" },
+      { word: "思緒", type: "word", pos: "名詞", meaning: "思想的頭緒、思路（常搭配：思緒清晰、思緒紛飛）。" },
+      { word: "枯燥", type: "word", pos: "形容詞", meaning: "單調、沒有趣味，令人感到乏味。" },
+      { word: "藍圖", type: "word", pos: "名詞", meaning: "比喻對未來的規劃、設想或詳細計劃。" },
+      { word: "範圍", type: "word", pos: "名詞", meaning: "周圍的界限，或事物涵蓋的領域。" },
+      { word: "衝破", type: "word", pos: "動詞", meaning: "突破障礙、限制或難關。" },
+      { word: "一剎那", type: "word", pos: "名詞", meaning: "極短促的時間，一瞬間。" },
+      { word: "奇觀", type: "word", pos: "名詞", meaning: "雄偉美麗而又罕見的景象。" },
+      { word: "清靜", type: "word", pos: "形容詞", meaning: "環境安靜、不嘈雜，令人心神安寧。" },
+      { word: "擴大", type: "word", pos: "動詞", meaning: "使範圍、規模或影響力變大。" },
+      { word: "奪目", type: "word", pos: "形容詞", meaning: "光彩耀眼，非常吸引目光。" },
+      { word: "繁雜", type: "word", pos: "形容詞", meaning: "事情頭緒多而雜亂。" },
+      { word: "煩悶", type: "word", pos: "形容詞", meaning: "心情煩躁鬱悶，不暢快。" },
+      { word: "敧斜", type: "word", pos: "形容詞", meaning: "傾斜、歪斜而不端正。" },
+      { word: "覆蓋", type: "word", pos: "動詞", meaning: "遮蓋在物體的表面上。" },
+      { word: "蔭蔽", type: "word", pos: "動詞／名詞", meaning: "枝葉遮蔽陽光，或提供陰涼遮擋的地方。" },
+      { word: "徘徊", type: "word", pos: "動詞", meaning: "在一個地方來回走動，比喻猶豫不決。" },
+      { word: "心緒", type: "word", pos: "名詞", meaning: "心情、情緒（常搭配：心緒不寧）。" }
+    ];
+
+    // =========================================================================
+    // 2. 第一關：「成語神探配對」（2回合 × 6組 = 12組，全部全新情境釋義）
+    // =========================================================================
+    const MATCH_ROUNDS = [
+      {
+        title: "第一回合：歷史典故與動物成語",
+        subtitle: "先點選左邊的成語卡，再點選右邊對應的情境釋義卡！",
+        pairs: [
+          { word: "指鹿為馬", clue: "明明看見一隻梅花鹿，卻當眾硬說牠是一匹駿馬，故意顛倒是非。" },
+          { word: "筆走龍蛇", clue: "書法老師在宣紙上揮毫寫草書，筆鋒矯健流暢，氣勢如飛舞的蛟龍。" },
+          { word: "蛛絲馬跡", clue: "偵探透過地毯上的一根纖維和半個鞋印，逐步推斷出失竊案的真相。" },
+          { word: "畫虎類犬", clue: "他盲目抄襲名家的寫作技巧卻沒學到精髓，結果文章寫得四不像。" },
+          { word: "舐犢情深", clue: "寒風中，母鳥把自己的羽毛覆蓋在雛鳥身上保暖，展現無私的親情。" },
+          { word: "兔死狐悲", clue: "看見鄰班同學因違規而被取消參賽資格，同隊的隊員不禁感到陣陣傷感。" }
+        ]
+      },
+      {
+        title: "第二回合：生活智慧與四字詞語",
+        subtitle: "繼續配對！連續答對可獲得額外連擊加分！",
+        pairs: [
+          { word: "狗尾續貂", clue: "這套經典動畫的第一季口碑極佳，可惜第二季劇情敷衍，顯得格格不入。" },
+          { word: "龍騰虎躍", clue: "舞獅隊員隨着激昂的鑼鼓聲翻騰跳躍，整場表演充滿朝氣與活力。" },
+          { word: "得不償失", clue: "為了節省十元車費而步行兩小時，結果中暑進了醫院，實在太不划算。" },
+          { word: "寥寥無幾", clue: "深夜十一時的離島碼頭冷冷清清，候船室裏的乘客只剩下兩三個人。" },
+          { word: "一剎那", clue: "閃電劃破烏雲密布的天空，僅僅在電光石火之間便照亮了整座維港。" },
+          { word: "繁雜", clue: "籌備畢業典禮需要處理場地布置、音響測試和嘉賓接待等千頭萬緒的事務。" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. 第二關：「語境智選填空」（3主題回合 × 5題 = 15題全新語境，零打字）
+    // =========================================================================
+    const CLOZE_ROUNDS = [
+      {
+        theme: "主題一：太空探索與自然奇景",
+        badge: "天文與自然",
+        bank: ["奇觀", "覆蓋", "蔭蔽", "滋養", "奪目"],
+        items: [
+          {
+            id: "c1",
+            before: "天文學會的同學在北極圈露營時，有幸目睹綠色極光在夜空中舞動，這罕見的大自然",
+            after: "令所有人歎為觀止。",
+            answer: "奇觀",
+            explanation: "「奇觀」指雄偉美麗而又罕見的景象，用來形容極光最為貼切。"
+          },
+          {
+            id: "c2",
+            before: "火山噴發數月後，厚厚的火山灰依然",
+            after: "着山腳下的整片荒原。",
+            answer: "覆蓋",
+            explanation: "「覆蓋」指遮蓋在物體表面上（厚厚的火山灰遮蓋荒原）。"
+          },
+          {
+            id: "c3",
+            before: "熱帶雨林中層層疊疊的樹冠為地面的蕨類植物提供了天然的",
+            after: "，阻擋了猛烈的赤道陽光。",
+            answer: "蔭蔽",
+            explanation: "「蔭蔽」專指枝葉遮蔽陽光、提供陰涼遮擋。"
+          },
+          {
+            id: "c4",
+            before: "富含礦物質的河水長年",
+            after: "着三角洲的農田，使這裏成為盛產稻米的魚米之鄉。",
+            answer: "滋養",
+            explanation: "「滋養」指供給養分，使生物或農作物茁壯成長。"
+          },
+          {
+            id: "c5",
+            before: "太陽探測器傳回的高清照片中，日冕噴發出的金色光環顯得格外耀眼",
+            after: "。",
+            answer: "奪目",
+            explanation: "「奪目」形容光彩耀眼，常與「耀眼、璀璨」搭配。"
+          }
+        ]
+      },
+      {
+        theme: "主題二：心靈成長與學習之道",
+        badge: "心靈與成長",
+        bank: ["沉澱", "思緒", "釋放", "枯燥", "煩悶"],
+        items: [
+          {
+            id: "c6",
+            before: "每逢週日午後，我總喜歡泡一壺清茶，讓一星期以來浮躁的心情慢慢",
+            after: "下來。",
+            answer: "沉澱",
+            explanation: "「沉澱」比喻使紛亂浮躁的心情平靜下來，重新整理自己。"
+          },
+          {
+            id: "c7",
+            before: "閱讀這本關於古絲綢之路的遊記時，我的",
+            after: "彷彿跟隨商隊穿越了茫茫大漠。",
+            answer: "思緒",
+            explanation: "「思緒」指思想的頭緒、想像的脈絡（思緒彷彿穿越了大漠）。"
+          },
+          {
+            id: "c8",
+            before: "在合唱團裏放聲高歌，是許多同學在測驗週後",
+            after: "緊張情緒的最佳方法。",
+            answer: "釋放",
+            explanation: "「釋放」常與「壓力、緊張情緒、能量」搭配。"
+          },
+          {
+            id: "c9",
+            before: "只要把英文單詞編成有趣的韻律口訣，背誦生字便不再是一件",
+            after: "乏味的苦差。",
+            answer: "枯燥",
+            explanation: "「枯燥」指單調、沒有趣味，常與「乏味」連用。"
+          },
+          {
+            id: "c10",
+            before: "連續一星期因感冒而無法參加籃球隊訓練，令好動的家明感到十分",
+            after: "。",
+            answer: "煩悶",
+            explanation: "「煩悶」形容心情煩躁鬱悶，不暢快。"
+          }
+        ]
+      },
+      {
+        theme: "主題三：社區規劃與未來抱負",
+        badge: "規劃與挑戰",
+        bank: ["藍圖", "範圍", "衝破", "歸宿", "妥善"],
+        items: [
+          {
+            id: "c11",
+            before: "建築師團隊為舊區重建繪製了詳細的發展",
+            after: "，計劃增設空中花園與無障礙行人天橋。",
+            answer: "藍圖",
+            explanation: "「藍圖」比喻對未來建設或人生的詳細規劃。"
+          },
+          {
+            id: "c12",
+            before: "本次全港小學常識問答比賽的考察",
+            after: "涵蓋中國歷史、航天科技及環保法規三大領域。",
+            answer: "範圍",
+            explanation: "「範圍」指涵蓋的領域與界限。"
+          },
+          {
+            id: "c13",
+            before: "視障跑手在領跑員的鼓勵下，終於",
+            after: "心理障礙，順利完成十公里慈善長跑。",
+            answer: "衝破",
+            explanation: "「衝破」指突破難關、束縛或心理障礙。"
+          },
+          {
+            id: "c14",
+            before: "經過動物義工數月的悉心照料，這批獲救的流浪貓終於被愛心家庭領養，找到了幸福的",
+            after: "。",
+            answer: "歸宿",
+            explanation: "「歸宿」指人或動物最終的安身與依歸之處。"
+          },
+          {
+            id: "c15",
+            before: "實驗課結束後，組長提醒大家必須把顯微鏡和玻璃試管",
+            after: "放回器材櫃內。",
+            answer: "妥善",
+            explanation: "「妥善」指妥當完善，常修飾「處理、保管、安置」。"
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. 第三關：「火眼金睛辨析」（10題高頻易混淆詞語／成語情境選擇）
+    // =========================================================================
+    const DUEL_QUESTIONS = [
+      {
+        tag: "近義詞辨析：心緒 vs 思緒",
+        question: "得知陪伴自己長大的外婆即將動手術，婉儀整晚都（　　）不寧，難以入睡。",
+        options: ["心緒", "思緒", "範圍"],
+        answer: "心緒",
+        explanation: "「心緒」側重心情與情緒的起伏，「心緒不寧」是固定搭配；「思緒」則側重思考與想像的頭緒。"
+      },
+      {
+        tag: "動詞辨析：覆蓋 vs 蔭蔽",
+        question: "正午的烈日十分猛烈，幸好步道兩旁的百年老榕樹為遊客提供了涼爽的（　　）。",
+        options: ["覆蓋", "蔭蔽", "奇觀"],
+        answer: "蔭蔽",
+        explanation: "「蔭蔽」指枝葉遮擋陽光並帶來陰涼；「覆蓋」則指直接鋪蓋在物體表面（如白雪覆蓋大地）。"
+      },
+      {
+        tag: "成語辨析：畫虎類犬 vs 狗尾續貂",
+        question: "這部歷史小說的前半部情節緊湊、人物鮮明，可惜結局草率敷衍，簡直是（　　）。",
+        options: ["畫虎類犬", "狗尾續貂", "指鹿為馬"],
+        answer: "狗尾續貂",
+        explanation: "「狗尾續貂」比喻拿不好的東西接在好東西後面，前後不相稱；「畫虎類犬」則指模仿別人卻學得四不像。"
+      },
+      {
+        tag: "動詞辨析：徘徊 vs 敧斜",
+        question: "小狗在主人出發上班後，獨自在大門前來回（　　），遲遲不肯回到窩裏休息。",
+        options: ["敧斜", "徘徊", "衝破"],
+        answer: "徘徊",
+        explanation: "「徘徊」指在一個地方來回走動，或比喻猶豫不決；「敧斜」是指物體傾斜不正。"
+      },
+      {
+        tag: "形容詞辨析：敧斜 vs 繁雜",
+        question: "經歷連場暴雨沖刷後，山坡旁的木製指示牌變得有些（　　），需要重新加固。",
+        options: ["敧斜", "清靜", "充沛"],
+        answer: "敧斜",
+        explanation: "「敧斜」形容物體歪斜、不端正（指示牌變得敧斜）。"
+      },
+      {
+        tag: "環境與狀態辨析：清靜 vs 枯燥",
+        question: "遠離市區繁囂的南丫島小漁村環境十分（　　），非常適合畫家在此專心寫生。",
+        options: ["枯燥", "清靜", "煩悶"],
+        answer: "清靜",
+        explanation: "「清靜」指環境安靜、不嘈雜；「枯燥」指內容單調無味。"
+      },
+      {
+        tag: "成語辨析：指鹿為馬 vs 蛛絲馬跡",
+        question: "古玩鑑定專家透過瓷器底部細微的釉色變化，在（　　）中察覺出這件花瓶並非真品。",
+        options: ["指鹿為馬", "蛛絲馬跡", "兔死狐悲"],
+        answer: "蛛絲馬跡",
+        explanation: "「蛛絲馬跡」比喻隱約可尋的細微線索；「指鹿為馬」指故意顛倒黑白。"
+      },
+      {
+        tag: "動詞搭配辨析：擴大 vs 滋養",
+        question: "學校圖書館今年增設了電子書借閱平台，藉此（　　）同學們的課外閱讀面。",
+        options: ["擴大", "沉澱", "釋放"],
+        answer: "擴大",
+        explanation: "「擴大」常與「閱讀面、視野、規模、影響力」搭配。"
+      },
+      {
+        tag: "形容詞搭配辨析：充沛 vs 奪目",
+        question: "經過整個暑假的體能特訓，泳隊隊員個個精力（　　），準備在學界錦標賽大顯身手。",
+        options: ["奪目", "充沛", "妥善"],
+        answer: "充沛",
+        explanation: "「充沛」形容精力、體力或雨水充足而旺盛。"
+      },
+      {
+        tag: "成語辨析：舐犢情深 vs 龍騰虎躍",
+        question: "每逢颱風來襲前，父親總會冒雨檢查所有窗戶並備妥乾糧，這份（　　）的愛護令我銘記於心。",
+        options: ["龍騰虎躍", "舐犢情深", "得不償失"],
+        answer: "舐犢情深",
+        explanation: "「舐犢情深」形容父母對子女無微不至的深切關愛。"
+      }
+    ];
+
+    // =========================================================================
+    // 5. Web Audio API 溫和音效引擎（無需任何外部音效網址）
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'success') {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.11, now + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.25);
+          });
+        } else if (type === 'error') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(165, now + 0.22);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (type === 'fanfare') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+            gain.gain.setValueAtTime(0.13, now + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.4);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.1);
+            osc.stop(now + idx * 0.1 + 0.4);
+          });
+        }
+      } catch (e) {
+        // 忽略瀏覽器音訊自動播放限制
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? '已開啟遊戲音效' : '已靜音', 'bg-slate-800');
+    }
+
+    // =========================================================================
+    // 6. 全局遊戲狀態管理
+    // =========================================================================
+    const state = {
+      currentView: 'home', // 'home' | 'match' | 'cloze' | 'duel' | 'summary'
+      scores: { match: 0, cloze: 0, duel: 0 },
+      completed: { match: false, cloze: false, duel: false },
+      mistakes: new Set(),
+
+      // 第一關狀態
+      matchRoundIdx: 0,
+      selectedWord: null,
+      selectedClue: null,
+      matchedWords: new Set(),
+      matchCombo: 0,
+      shuffledWords: [],
+      shuffledClues: [],
+
+      // 第二關狀態
+      clozeRoundIdx: 0,
+      clozeAnswers: {}, // { c1: "奇觀", ... }
+      activeBlankId: null,
+      clozeChecked: false,
+
+      // 第三關狀態
+      duelIdx: 0,
+      duelAnswered: false,
+      duelSelectedOption: null
+    };
+
+    function updateHeaderScore() {
+      const total = state.scores.match + state.scores.cloze + state.scores.duel;
+      document.getElementById('totalScoreDisplay').textContent = total;
+      ['match', 'cloze', 'duel'].forEach(mode => {
+        const badge = document.getElementById(`badge-${mode}`);
+        if (state.completed[mode]) badge.classList.remove('hidden');
+      });
+    }
+
+    function updateNavActive(tabId) {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('bg-amber-500', 'text-[#1b365d]');
+        btn.classList.add('text-slate-200', 'hover:bg-white/10');
+      });
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-200', 'hover:bg-white/10');
+        activeBtn.classList.add('bg-amber-500', 'text-[#1b365d]');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg, bgClass = 'bg-[#1b365d]') {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-2xl shadow-xl text-white font-bold text-sm text-center animate-pop ${bgClass}`;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 7. 挑戰大廳（首頁）
+    // =========================================================================
+    function goHome() {
+      playTone('click');
+      state.currentView = 'home';
+      updateNavActive('home');
+      const totalScore = state.scores.match + state.scores.cloze + state.scores.duel;
+      const completedCount = Object.values(state.completed).filter(Boolean).length;
+
+      document.getElementById('appContainer').innerHTML = `
+        <div class="animate-pop space-y-6">
+          <!-- 歡迎橫幅 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 relative overflow-hidden">
+            <div class="max-w-2xl relative z-10">
+              <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-3">
+                香港小六中文科 • 第二次評估特訓
+              </span>
+              <h2 class="font-serif-tc text-2xl sm:text-3xl font-black text-[#1b365d] leading-snug mb-3">
+                全點擊互動！輕鬆駕馭 33 個重點詞語及成語
+              </h2>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-5">
+                無需打字輸入！透過<strong>卡片配對</strong>、<strong>語境點選填空</strong>與<strong>易混淆詞快問快答</strong>三大關卡，在全新原創的太空、歷史、生態與校園故事中靈活運用所有詞語。
+              </p>
+              <div class="flex flex-wrap items-center gap-3">
+                <button onclick="startMode('match')"
+                  class="bg-[#1b365d] hover:bg-[#27497a] active:scale-95 transition text-white font-bold px-6 py-3 rounded-xl shadow-md text-sm sm:text-base flex items-center gap-2">
+                  <span>🚀 立即開始第一關</span>
+                </button>
+                <button onclick="openStudyModal()"
+                  class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-5 py-3 rounded-xl text-sm sm:text-base transition">
+                  📖 先溫習詞語錦囊
+                </button>
+                ${completedCount > 0 ? `
+                  <button onclick="showSummary()"
+                    class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold px-5 py-3 rounded-xl text-sm sm:text-base transition">
+                    🏆 查看成績報告 (${totalScore} 分)
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            <div class="hidden md:flex absolute right-8 bottom-6 w-32 h-32 rounded-full bg-amber-50 border-2 border-amber-200 items-center justify-center text-6xl">
+              🏮
+            </div>
+          </div>
+
+          <!-- 三大關卡卡片 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- 第一關 -->
+            <div onclick="startMode('match')"
+              class="game-card cursor-pointer bg-white rounded-2xl p-6 border-2 ${state.completed.match ? 'border-emerald-400' : 'border-slate-200'} flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-2xl">🧩</span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completed.match ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                    ${state.completed.match ? `已完成 • ${state.scores.match} 分` : '2 回合 • 12 組配對'}
+                  </span>
+                </div>
+                <h3 class="text-lg font-black text-[#1b365d] mb-2">第一關：成語神探配對</h3>
+                <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                  點擊左側成語卡與右側情境釋義卡進行連線配對，考驗對「指鹿為馬、筆走龍蛇、舐犢情深」等典故的掌握。
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-indigo-700">
+                <span>${state.completed.match ? '再次挑戰' : '進入關卡'}</span>
+                <span>→</span>
+              </div>
+            </div>
+
+            <!-- 第二關 -->
+            <div onclick="startMode('cloze')"
+              class="game-card cursor-pointer bg-white rounded-2xl p-6 border-2 ${state.completed.cloze ? 'border-emerald-400' : 'border-slate-200'} flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-2xl">🎯</span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completed.cloze ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                    ${state.completed.cloze ? `已完成 • ${state.scores.cloze} 分` : '3 大主題 • 15 題填空'}
+                  </span>
+                </div>
+                <h3 class="text-lg font-black text-[#1b365d] mb-2">第二關：語境智選填空</h3>
+                <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                  點選句子中的空格，再點擊詞庫按鈕即可填入！涵蓋「奇觀、蔭蔽、滋養、沉澱、藍圖」等 15 個核心詞語。
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-teal-700">
+                <span>${state.completed.cloze ? '再次挑戰' : '進入關卡'}</span>
+                <span>→</span>
+              </div>
+            </div>
+
+            <!-- 第三關 -->
+            <div onclick="startMode('duel')"
+              class="game-card cursor-pointer bg-white rounded-2xl p-6 border-2 ${state.completed.duel ? 'border-emerald-400' : 'border-slate-200'} flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl">⚡</span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completed.duel ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                    ${state.completed.duel ? `已完成 • ${state.scores.duel} 分` : '10 題極速辨析'}
+                  </span>
+                </div>
+                <h3 class="text-lg font-black text-[#1b365d] mb-2">第三關：火眼金睛辨析</h3>
+                <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                  專攻考試最易失分的近義詞陷阱：「心緒 vs 思緒」、「覆蓋 vs 蔭蔽」、「畫虎類犬 vs 狗尾續貂」，附即時名師解析！
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-amber-700">
+                <span>${state.completed.duel ? '再次挑戰' : '進入關卡'}</span>
+                <span>→</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startMode(mode) {
+      playTone('click');
+      state.currentView = mode;
+      updateNavActive(mode);
+
+      if (mode === 'match') {
+        state.matchRoundIdx = 0;
+        state.scores.match = 0;
+        initMatchRound();
+      } else if (mode === 'cloze') {
+        state.clozeRoundIdx = 0;
+        state.scores.cloze = 0;
+        initClozeRound();
+      } else if (mode === 'duel') {
+        state.duelIdx = 0;
+        state.scores.duel = 0;
+        initDuelQuestion();
+      }
+    }
+
+    // =========================================================================
+    // 8. 第一關邏輯：成語神探配對
+    // =========================================================================
+    function initMatchRound() {
+      const round = MATCH_ROUNDS[state.matchRoundIdx];
+      state.selectedWord = null;
+      state.selectedClue = null;
+      state.matchedWords = new Set();
+      state.matchCombo = 0;
+      state.shuffledWords = shuffleArray(round.pairs.map(p => p.word));
+      state.shuffledClues = shuffleArray(round.pairs.map(p => ({ word: p.word, clue: p.clue })));
+      renderMatchRound();
+    }
+
+    function renderMatchRound() {
+      const round = MATCH_ROUNDS[state.matchRoundIdx];
+      const allMatched = state.matchedWords.size === round.pairs.length;
+
+      document.getElementById('appContainer').innerHTML = `
+        <div class="animate-pop space-y-5">
+          <!-- 關卡頂部進度 -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                  回合 ${state.matchRoundIdx + 1} / ${MATCH_ROUNDS.length}
+                </span>
+                <h2 class="text-lg sm:text-xl font-black text-[#1b365d]">${round.title}</h2>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">${round.subtitle}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-amber-800">
+                🔥 連擊：${state.matchCombo}
+              </div>
+              <div class="bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-indigo-800">
+                本關得分：${state.scores.match}
+              </div>
+            </div>
+          </div>
+
+          <!-- 左右兩欄配對板 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
+            <!-- 左欄：詞語／成語卡 -->
+            <div class="md:col-span-4 space-y-2.5">
+              <div class="text-xs font-bold text-slate-500 uppercase tracking-wider px-1">① 點選詞語或成語</div>
+              ${state.shuffledWords.map(w => {
+                const isMatched = state.matchedWords.has(w);
+                const isSelected = state.selectedWord === w;
+                let btnStyle = "bg-white border-slate-200 text-[#1b365d] hover:border-indigo-400";
+                if (isMatched) {
+                  btnStyle = "bg-emerald-50 border-emerald-300 text-emerald-700 opacity-65 cursor-default";
+                } else if (isSelected) {
+                  btnStyle = "bg-indigo-600 border-indigo-600 text-white shadow-md scale-[1.02]";
+                }
+                return `
+                  <button onclick="selectMatchWord('${w}')" ${isMatched ? 'disabled' : ''}
+                    id="mword-${w}"
+                    class="game-card w-full text-center py-4 px-4 rounded-2xl border-2 font-serif-tc text-xl font-black tracking-widest flex items-center justify-center gap-2 ${btnStyle}">
+                    <span>${w}</span>
+                    ${isMatched ? '<span class="text-base">✓</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 右欄：情境釋義卡 -->
+            <div class="md:col-span-8 space-y-2.5">
+              <div class="text-xs font-bold text-slate-500 uppercase tracking-wider px-1">② 點選對應的情境描述</div>
+              ${state.shuffledClues.map((item, idx) => {
+                const isMatched = state.matchedWords.has(item.word);
+                const isSelected = state.selectedClue === item.word;
+                let cardStyle = "bg-white border-slate-200 text-slate-700 hover:border-indigo-400";
+                if (isMatched) {
+                  cardStyle = "bg-emerald-50 border-emerald-300 text-emerald-800 opacity-70 cursor-default";
+                } else if (isSelected) {
+                  cardStyle = "bg-indigo-600 border-indigo-600 text-white shadow-md";
+                }
+                return `
+                  <button onclick="selectMatchClue('${item.word}')" ${isMatched ? 'disabled' : ''}
+                    id="mclue-${item.word}"
+                    class="game-card w-full text-left py-3.5 px-4 rounded-2xl border-2 text-sm sm:text-base leading-relaxed flex items-center justify-between gap-3 ${cardStyle}">
+                    <span>${item.clue}</span>
+                    ${isMatched ? `<span class="shrink-0 text-xs font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-lg">${item.word}</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- 回合完成過關按鈕 -->
+          ${allMatched ? `
+            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 animate-pop">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">🎉</span>
+                <div>
+                  <h3 class="font-black text-emerald-900 text-base sm:text-lg">太棒了！本回合全部配對成功！</h3>
+                  <p class="text-xs sm:text-sm text-emerald-700">目前第一關累積得分：${state.scores.match} 分</p>
+                </div>
+              </div>
+              ${state.matchRoundIdx < MATCH_ROUNDS.length - 1 ? `
+                <button onclick="nextMatchRound()"
+                  class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                  進入下一回合 →
+                </button>
+              ` : `
+                <button onclick="finishMatchMode()"
+                  class="bg-[#1b365d] hover:bg-[#27497a] text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                  前往第二關：語境智選填空 →
+                </button>
+              `}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectMatchWord(word) {
+      if (state.matchedWords.has(word)) return;
+      playTone('click');
+      state.selectedWord = (state.selectedWord === word) ? null : word;
+      if (state.selectedWord && state.selectedClue) {
+        evaluateMatchPair();
+      } else {
+        renderMatchRound();
+      }
+    }
+
+    function selectMatchClue(clueWord) {
+      if (state.matchedWords.has(clueWord)) return;
+      playTone('click');
+      state.selectedClue = (state.selectedClue === clueWord) ? null : clueWord;
+      if (state.selectedWord && state.selectedClue) {
+        evaluateMatchPair();
+      } else {
+        renderMatchRound();
+      }
+    }
+
+    function evaluateMatchPair() {
+      const w = state.selectedWord;
+      const c = state.selectedClue;
+
+      if (w === c) {
+        playTone('success');
+        state.matchedWords.add(w);
+        state.matchCombo += 1;
+        const bonus = state.matchCombo >= 3 ? 15 : 10;
+        state.scores.match += bonus;
+        state.selectedWord = null;
+        state.selectedClue = null;
+        updateHeaderScore();
+
+        if (state.matchedWords.size === MATCH_ROUNDS[state.matchRoundIdx].pairs.length) {
+          playTone('fanfare');
+        }
+        renderMatchRound();
+      } else {
+        playTone('error');
+        state.mistakes.add(w);
+        state.mistakes.add(c);
+        state.matchCombo = 0;
+        const wBtn = document.getElementById(`mword-${w}`);
+        const cBtn = document.getElementById(`mclue-${c}`);
+        if (wBtn) {
+          wBtn.classList.add('animate-shake', '!border-rose-500', '!bg-rose-50', '!text-rose-700');
+        }
+        if (cBtn) {
+          cBtn.classList.add('animate-shake', '!border-rose-500', '!bg-rose-50', '!text-rose-700');
+        }
+        showToast(`「${w}」與該情境不符，請再仔細想想！`, 'bg-rose-600');
+        setTimeout(() => {
+          state.selectedWord = null;
+          state.selectedClue = null;
+          renderMatchRound();
+        }, 550);
+      }
+    }
+
+    function nextMatchRound() {
+      playTone('click');
+      state.matchRoundIdx += 1;
+      initMatchRound();
+    }
+
+    function finishMatchMode() {
+      state.completed.match = true;
+      updateHeaderScore();
+      startMode('cloze');
+    }
+
+    // =========================================================================
+    // 9. 第二關邏輯：語境智選填空（零打字點擊填詞）
+    // =========================================================================
+    function initClozeRound() {
+      const round = CLOZE_ROUNDS[state.clozeRoundIdx];
+      state.clozeAnswers = {};
+      state.clozeChecked = false;
+      state.activeBlankId = round.items[0].id;
+      renderClozeRound();
+    }
+
+    function renderClozeRound() {
+      const round = CLOZE_ROUNDS[state.clozeRoundIdx];
+      const usedWords = new Set(Object.values(state.clozeAnswers));
+      const allFilled = round.items.every(item => Boolean(state.clozeAnswers[item.id]));
+
+      document.getElementById('appContainer').innerHTML = `
+        <div class="animate-pop space-y-5">
+          <!-- 頂部進度欄 -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="bg-teal-100 text-teal-800 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                  主題 ${state.clozeRoundIdx + 1} / ${CLOZE_ROUNDS.length} • ${round.badge}
+                </span>
+                <h2 class="text-lg sm:text-xl font-black text-[#1b365d]">${round.theme}</h2>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                操作方法：先點選句子中的<strong>空格</strong>，再點擊下方<strong>詞語卡</strong>填入（點擊已填空格可清除重選）。
+              </p>
+            </div>
+            <div class="bg-teal-50 border border-teal-200 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-teal-800">
+              本關得分：${state.scores.cloze}
+            </div>
+          </div>
+
+          <!-- 互動詞庫選詞區 -->
+          <div class="sticky top-[106px] z-20 bg-[#f4efe4]/95 backdrop-blur-xs rounded-2xl p-4 border-2 border-amber-300 shadow-sm">
+            <div class="text-xs font-bold text-amber-900 mb-2.5 flex items-center justify-between">
+              <span>👇 點擊下方詞語卡填入目前閃爍的空格：</span>
+              <span class="text-slate-500">已填 ${usedWords.size} / ${round.items.length} 題</span>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              ${round.bank.map(word => {
+                const isUsed = usedWords.has(word);
+                return `
+                  <button onclick="pickClozeWord('${word}')" ${isUsed || state.clozeChecked ? 'disabled' : ''}
+                    class="game-card px-4 py-2.5 rounded-xl font-bold text-base sm:text-lg border-2 transition
+                    ${isUsed
+                      ? 'bg-slate-200/70 border-slate-300 text-slate-400 line-through cursor-not-allowed'
+                      : 'bg-white border-[#1b365d] text-[#1b365d] hover:bg-[#1b365d] hover:text-white shadow-xs'}">
+                    ${word}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- 5 題語境句子 -->
+          <div class="space-y-3.5">
+            ${round.items.map((item, idx) => {
+              const userVal = state.clozeAnswers[item.id] || '';
+              const isActive = !state.clozeChecked && state.activeBlankId === item.id;
+              const isCorrect = state.clozeChecked && userVal === item.answer;
+              const isWrong = state.clozeChecked && userVal !== item.answer;
+
+              let blankClass = "border-b-2 border-dashed border-slate-400 bg-slate-100 text-slate-400";
+              if (isActive) {
+                blankClass = "border-2 border-amber-500 bg-amber-50 text-amber-800 blank-active";
+              } else if (userVal && !state.clozeChecked) {
+                blankClass = "border-2 border-teal-600 bg-teal-50 text-teal-900 font-black";
+              } else if (isCorrect) {
+                blankClass = "border-2 border-emerald-600 bg-emerald-100 text-emerald-900 font-black";
+              } else if (isWrong) {
+                blankClass = "border-2 border-rose-500 bg-rose-100 text-rose-800 font-black line-through";
+              }
+
+              return `
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border ${isWrong ? 'border-rose-300 bg-rose-50/30' : isCorrect ? 'border-emerald-300' : 'border-slate-200'} shadow-xs">
+                  <div class="flex items-start gap-3">
+                    <span class="shrink-0 w-7 h-7 rounded-full bg-[#1b365d] text-white text-xs font-bold flex items-center justify-center mt-0.5">
+                      ${idx + 1}
+                    </span>
+                    <div class="flex-1 text-base sm:text-lg leading-loose text-slate-800">
+                      <span>${item.before}</span>
+                      <button onclick="handleBlankClick('${item.id}')"
+                        class="inline-flex items-center justify-center min-w-[96px] px-3 py-0.5 mx-1 rounded-xl align-baseline transition cursor-pointer ${blankClass}">
+                        ${userVal || '點擊選詞'}
+                      </button>
+                      ${isWrong ? `<span class="inline-block bg-emerald-600 text-white text-sm font-bold px-2.5 py-0.5 rounded-lg mx-1">正解：${item.answer}</span>` : ''}
+                      <span>${item.after}</span>
+                    </div>
+                  </div>
+
+                  ${state.clozeChecked ? `
+                    <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs sm:text-sm ${isCorrect ? 'text-emerald-700' : 'text-rose-700'} flex items-start gap-2">
+                      <span>${isCorrect ? '✅' : '💡'}</span>
+                      <span>${item.explanation}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 底部操作按鈕 -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            ${!state.clozeChecked ? `
+              <button onclick="resetClozeRound()"
+                class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 font-bold text-sm">
+                ↺ 清空重填
+              </button>
+              <button onclick="checkClozeRound()" ${!allFilled ? 'disabled' : ''}
+                class="px-7 py-3 rounded-xl font-bold text-base shadow-md transition
+                ${allFilled
+                  ? 'bg-teal-600 hover:bg-teal-500 text-white cursor-pointer'
+                  : 'bg-slate-300 text-slate-500 cursor-not-allowed'}">
+                ${allFilled ? '✓ 提交核對本組答案' : '請先填滿全部 5 個空格'}
+              </button>
+            ` : `
+              <div class="text-sm font-bold text-slate-600">
+                已完成本主題核對，請細閱每題的詞語用法解析。
+              </div>
+              ${state.clozeRoundIdx < CLOZE_ROUNDS.length - 1 ? `
+                <button onclick="nextClozeRound()"
+                  class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                  進入下一個主題 (${state.clozeRoundIdx + 2}/${CLOZE_ROUNDS.length}) →
+                </button>
+              ` : `
+                <button onclick="finishClozeMode()"
+                  class="bg-[#1b365d] hover:bg-[#27497a] text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                  前往第三關：火眼金睛辨析 →
+                </button>
+              `}
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleBlankClick(blankId) {
+      if (state.clozeChecked) return;
+      playTone('click');
+      if (state.clozeAnswers[blankId]) {
+        // 點擊已填空格：清除該格並設為當前焦點
+        delete state.clozeAnswers[blankId];
+      }
+      state.activeBlankId = blankId;
+      renderClozeRound();
+    }
+
+    function pickClozeWord(word) {
+      if (state.clozeChecked) return;
+      const round = CLOZE_ROUNDS[state.clozeRoundIdx];
+      let targetId = state.activeBlankId;
+
+      if (!targetId) {
+        const firstEmpty = round.items.find(it => !state.clozeAnswers[it.id]);
+        if (firstEmpty) targetId = firstEmpty.id;
+      }
+      if (!targetId) return;
+
+      playTone('click');
+      state.clozeAnswers[targetId] = word;
+
+      // 自動跳到下一個空白格
+      const nextEmpty = round.items.find(it => !state.clozeAnswers[it.id]);
+      state.activeBlankId = nextEmpty ? nextEmpty.id : null;
+      renderClozeRound();
+    }
+
+    function resetClozeRound() {
+      playTone('click');
+      initClozeRound();
+    }
+
+    function checkClozeRound() {
+      const round = CLOZE_ROUNDS[state.clozeRoundIdx];
+      state.clozeChecked = true;
+      let correctCount = 0;
+
+      round.items.forEach(item => {
+        if (state.clozeAnswers[item.id] === item.answer) {
+          correctCount += 1;
+        } else {
+          state.mistakes.add(item.answer);
+        }
+      });
+
+      state.scores.cloze += correctCount * 10;
+      updateHeaderScore();
+
+      if (correctCount === round.items.length) {
+        playTone('fanfare');
+        showToast(`全對！獲得 ${correctCount * 10} 分！`, 'bg-emerald-600');
+      } else {
+        playTone('success');
+        showToast(`答對 ${correctCount} / ${round.items.length} 題，請查看綠色正解與解析！`, 'bg-[#1b365d]');
+      }
+      renderClozeRound();
+    }
+
+    function nextClozeRound() {
+      playTone('click');
+      state.clozeRoundIdx += 1;
+      initClozeRound();
+    }
+
+    function finishClozeMode() {
+      state.completed.cloze = true;
+      updateHeaderScore();
+      startMode('duel');
+    }
+
+    // =========================================================================
+    // 10. 第三關邏輯：火眼金睛辨析（10 題極速情境三選一）
+    // =========================================================================
+    function initDuelQuestion() {
+      state.duelAnswered = false;
+      state.duelSelectedOption = null;
+      renderDuelQuestion();
+    }
+
+    function renderDuelQuestion() {
+      const q = DUEL_QUESTIONS[state.duelIdx];
+      const progressPct = Math.round(((state.duelIdx + (state.duelAnswered ? 1 : 0)) / DUEL_QUESTIONS.length) * 100);
+
+      document.getElementById('appContainer').innerHTML = `
+        <div class="animate-pop max-w-3xl mx-auto space-y-5">
+          <!-- 頂部進度條 -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-full">
+                  第 ${state.duelIdx + 1} / ${DUEL_QUESTIONS.length} 題
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-slate-500">${q.tag}</span>
+              </div>
+              <div class="text-sm font-black text-amber-700">本關得分：${state.scores.duel}</div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-500 transition-all duration-300" style="width: ${progressPct}%"></div>
+            </div>
+          </div>
+
+          <!-- 題目卡片 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200 shadow-sm space-y-6">
+            <p class="text-lg sm:text-xl font-bold text-[#1b365d] leading-relaxed">
+              ${q.question}
+            </p>
+
+            <!-- 三選一大型按鈕 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              ${q.options.map((opt, i) => {
+                const labels = ['A', 'B', 'C'];
+                let btnClass = "bg-slate-50 border-slate-200 text-[#1b365d] hover:border-amber-500 hover:bg-amber-50/50";
+                let icon = "";
+
+                if (state.duelAnswered) {
+                  if (opt === q.answer) {
+                    btnClass = "bg-emerald-600 border-emerald-600 text-white shadow-md scale-[1.02]";
+                    icon = "✓";
+                  } else if (opt === state.duelSelectedOption) {
+                    btnClass = "bg-rose-600 border-rose-600 text-white";
+                    icon = "✕";
+                  } else {
+                    btnClass = "bg-slate-100 border-slate-200 text-slate-400 opacity-60";
+                  }
+                }
+
+                return `
+                  <button onclick="answerDuel('${opt}')" ${state.duelAnswered ? 'disabled' : ''}
+                    class="game-card py-4 px-5 rounded-2xl border-2 font-bold text-lg flex items-center justify-between transition ${btnClass}">
+                    <span class="text-xs opacity-75 font-mono">${labels[i]}</span>
+                    <span class="font-serif-tc text-xl">${opt}</span>
+                    <span class="w-4 text-right">${icon}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 即時詳解區 -->
+            ${state.duelAnswered ? `
+              <div class="rounded-2xl p-4 sm:p-5 border ${state.duelSelectedOption === q.answer ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-950'} animate-pop space-y-3">
+                <div class="font-black text-base flex items-center gap-2">
+                  <span>${state.duelSelectedOption === q.answer ? '🎉 判斷精準！+10 分' : `💡 正確答案是「${q.answer}」`}</span>
+                </div>
+                <p class="text-sm leading-relaxed">${q.explanation}</p>
+                <div class="pt-2 flex justify-end">
+                  ${state.duelIdx < DUEL_QUESTIONS.length - 1 ? `
+                    <button onclick="nextDuelQuestion()"
+                      class="bg-[#1b365d] hover:bg-[#27497a] text-white font-bold px-6 py-2.5 rounded-xl shadow transition text-sm sm:text-base">
+                      下一題 →
+                    </button>
+                  ` : `
+                    <button onclick="finishDuelMode()"
+                      class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-6 py-2.5 rounded-xl shadow transition text-sm sm:text-base">
+                      🏆 完成全部挑戰！查看成績報告
+                    </button>
+                  `}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function answerDuel(option) {
+      if (state.duelAnswered) return;
+      const q = DUEL_QUESTIONS[state.duelIdx];
+      state.duelAnswered = true;
+      state.duelSelectedOption = option;
+
+      if (option === q.answer) {
+        playTone('success');
+        state.scores.duel += 10;
+        updateHeaderScore();
+      } else {
+        playTone('error');
+        state.mistakes.add(q.answer);
+      }
+      renderDuelQuestion();
+    }
+
+    function nextDuelQuestion() {
+      playTone('click');
+      state.duelIdx += 1;
+      initDuelQuestion();
+    }
+
+    function finishDuelMode() {
+      state.completed.duel = true;
+      updateHeaderScore();
+      playTone('fanfare');
+      showSummary();
+    }
+
+    // =========================================================================
+    // 11. 總結成績報告與錯題溫習卡
+    // =========================================================================
+    function showSummary() {
+      state.currentView = 'summary';
+      updateNavActive('home');
+      const total = state.scores.match + state.scores.cloze + state.scores.duel;
+      const maxPossible = 370; // 第一關最多150 + 第二關150 + 第三關100（約370滿分基準）
+      const ratio = total / maxPossible;
+
+      let rankTitle = "詞語小達人";
+      let stars = "⭐⭐⭐";
+      let comment = "你對這 33 個詞語及成語已經掌握得相當穩固，繼續保持細心審題的習慣！";
+
+      if (ratio >= 0.85) {
+        rankTitle = "金牌小狀元";
+        stars = "⭐⭐⭐⭐⭐";
+        comment = "表現卓越！無論是成語典故還是近義詞辨析都難不倒你，評估必定取得佳績！";
+      } else if (ratio >= 0.65) {
+        rankTitle = "銀牌神探手";
+        stars = "⭐⭐⭐⭐";
+        comment = "成績非常理想！建議點擊下方需要重溫的詞語，再鞏固一下細微差別。";
+      }
+
+      const mistakeList = Array.from(state.mistakes);
+
+      document.getElementById('appContainer').innerHTML = `
+        <div class="animate-pop max-w-3xl mx-auto space-y-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-amber-400 shadow-md text-center space-y-4">
+            <div class="text-4xl sm:text-5xl">${stars}</div>
+            <div class="inline-block bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">
+              榮譽稱號：${rankTitle}
+            </div>
+            <h2 class="font-serif-tc text-2xl sm:text-3xl font-black text-[#1b365d]">
+              挑戰總積分：${total} 分
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+              ${comment}
+            </p>
+
+            <!-- 三關分項得分 -->
+            <div class="grid grid-cols-3 gap-3 pt-3 max-w-lg mx-auto">
+              <div class="bg-indigo-50 rounded-2xl p-3 border border-indigo-100">
+                <div class="text-xs text-indigo-700 font-bold">成語神探配對</div>
+                <div class="text-xl font-black text-[#1b365d] mt-1">${state.scores.match} 分</div>
+              </div>
+              <div class="bg-teal-50 rounded-2xl p-3 border border-teal-100">
+                <div class="text-xs text-teal-700 font-bold">語境智選填空</div>
+                <div class="text-xl font-black text-[#1b365d] mt-1">${state.scores.cloze} 分</div>
+              </div>
+              <div class="bg-amber-50 rounded-2xl p-3 border border-amber-100">
+                <div class="text-xs text-amber-800 font-bold">火眼金睛辨析</div>
+                <div class="text-xl font-black text-[#1b365d] mt-1">${state.scores.duel} 分</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 個人化重點溫習建議 -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+            <h3 class="font-black text-[#1b365d] text-base sm:text-lg flex items-center gap-2">
+              <span>📌</span>
+              <span>重點關注詞語（遊戲中曾猶豫或答錯的項目）</span>
+            </h3>
+            ${mistakeList.length === 0 ? `
+              <div class="bg-emerald-50 text-emerald-800 p-4 rounded-xl text-sm font-bold">
+                🌟 太厲害了！你在本次挑戰中零失誤，全部詞語一次過關！
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${mistakeList.map(w => {
+                  const info = VOCAB_GLOSSARY.find(g => g.word === w);
+                  return `
+                    <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-3.5">
+                      <div class="font-serif-tc font-black text-rose-900 text-base">${w}</div>
+                      <div class="text-xs text-slate-700 mt-1">${info ? info.meaning : ''}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- 底部操作按鈕 -->
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="goHome()"
+              class="bg-[#1b365d] hover:bg-[#27497a] text-white font-bold px-6 py-3 rounded-xl shadow">
+              🏠 返回挑戰大廳
+            </button>
+            <button onclick="openStudyModal()"
+              class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-xl shadow">
+              📖 開啟全部 33 個詞語錦囊
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. 詞語錦囊 Modal 邏輯
+    // =========================================================================
+    function openStudyModal() {
+      playTone('click');
+      document.getElementById('studyModal').classList.remove('hidden');
+      filterStudy('all');
+    }
+
+    function closeStudyModal() {
+      playTone('click');
+      document.getElementById('studyModal').classList.add('hidden');
+    }
+
+    function filterStudy(type) {
+      document.querySelectorAll('.study-filter-btn').forEach(btn => {
+        btn.className = "study-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100";
+      });
+      const active = document.getElementById(`filter-${type}`);
+      if (active) {
+        active.className = "study-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1b365d] text-white";
+      }
+
+      const items = type === 'all' ? VOCAB_GLOSSARY : VOCAB_GLOSSARY.filter(i => i.type === type);
+      document.getElementById('studyListContainer').innerHTML = items.map(item => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-amber-50/40 transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-serif-tc font-black text-base text-[#1b365d]">${item.word}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${item.type === 'idiom' ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'}">
+              ${item.pos}
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${item.meaning}</p>
+        </div>
+      `).join('');
+    }
+
+    // 初始化啟動首頁
+    window.addEventListener('DOMContentLoaded', () => {
+      goHome();
+    });
+  </script>
+</body>
+</html>
